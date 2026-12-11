@@ -455,27 +455,7 @@
         `;
       });
     }
-    
-/*  function renderHabits() {
-      const u = getCurrentUserData();
-      const list = document.getElementById('habitsList');
-      list.innerHTML = '';
-      u.habits.forEach(h => {
-        const isDone = h.completedDays >= h.days;
-        list.innerHTML += `
-          <div class="bg-white p-4 rounded-xl border flex items-center justify-between">
-            <div>
-              <div class="font-bold text-slate-800">${h.title}</div>
-              <div class="text-xs text-gray-400">Progress: ${h.completedDays}/${h.days} days | Reward: ${h.points} pts</div>
-            </div>
-            <button type="button" onclick="toggleHabitDay(${h.id})" ${isDone ? 'disabled' : ''} class="${isDone ? 'bg-gray-200 text-gray-400' : 'bg-emerald-600 text-white'} px-3 py-1.5 rounded-lg text-xs font-semibold">
-              ${isDone ? 'Completed' : '+1 Day'}
-            </button>
-          </div>
-        `;
-      });
-    }
-*/
+
     /* TODOS */
     function addTodo() {
       const title = document.getElementById('todoTitle').value.trim();
@@ -633,97 +613,202 @@
         `;
       });
     }
-    
-    /* ROUTINE TRACKER 
-    let activeRoutineTab = 'workday';
 
-    function switchRoutineTab(tab) {
-      activeRoutineTab = tab;
-      if (tab === 'workday') {
-        document.getElementById('tabWorkday').className = "w-1/2 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm transition";
-        document.getElementById('tabHoliday').className = "w-1/2 py-2.5 rounded-xl font-bold text-sm bg-white text-gray-600 border shadow-sm transition";
+        /* VISION BOARD */
+    let activeVbYouTab = 'todo';
+
+    function ensureVisionBoardData(u) {
+      if (!u.visionBoard) {
+        u.visionBoard = {
+          yearVision: null,
+          you: { todo: [], habits: [], mh: [], ph: [] },
+          currentMonth: [],
+          nextSixMonths: []
+        };
+      }
+      if (!u.visionBoard.you) u.visionBoard.you = { todo: [], habits: [], mh: [], ph: [] };
+      if (!u.visionBoard.currentMonth) u.visionBoard.currentMonth = [];
+      if (!u.visionBoard.nextSixMonths) u.visionBoard.nextSixMonths = [];
+      return u.visionBoard;
+    }
+
+    function saveVisionYear() {
+      const years = parseInt(document.getElementById('visionYearsSelect').value) || 1;
+      const sentence = document.getElementById('visionSentenceInput').value.trim();
+      if (!sentence) return;
+
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      vb.yearVision = { years, sentence };
+      saveState();
+      renderVisionYear();
+    }
+
+    function openVisionYearEditor() {
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      if (vb.yearVision) {
+        document.getElementById('visionYearsSelect').value = String(vb.yearVision.years);
+        document.getElementById('visionSentenceInput').value = vb.yearVision.sentence;
+      }
+      document.getElementById('visionYearBanner').classList.add('hidden');
+      document.getElementById('visionYearForm').classList.remove('hidden');
+    }
+
+    function renderVisionYear() {
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      const banner = document.getElementById('visionYearBanner');
+      const form = document.getElementById('visionYearForm');
+
+      if (vb.yearVision && vb.yearVision.sentence) {
+        const yLabel = vb.yearVision.years === 1 ? '1 year' : `${vb.yearVision.years} years`;
+        document.getElementById('visionYearDisplayText').innerText = `☀️ ${vb.yearVision.sentence} — ${yLabel}`;
+        banner.classList.remove('hidden');
+        form.classList.add('hidden');
       } else {
-        document.getElementById('tabHoliday').className = "w-1/2 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm transition";
-        document.getElementById('tabWorkday').className = "w-1/2 py-2.5 rounded-xl font-bold text-sm bg-white text-gray-600 border shadow-sm transition";
+        banner.classList.add('hidden');
+        form.classList.remove('hidden');
       }
-      renderRoutines();
     }
 
-    function addRoutine() {
-      const title = document.getElementById('routineTitle').value.trim();
-      const pts = parseInt(document.getElementById('routinePoints').value) || 10;
+    function switchVbYouTab(tab) {
+      activeVbYouTab = tab;
+      const tabs = ['todo', 'habits', 'mh', 'ph'];
+      const mapIds = { todo: 'vbTabTodo', habits: 'vbTabHabits', mh: 'vbTabMh', ph: 'vbTabPh' };
+
+      tabs.forEach(t => {
+        const btn = document.getElementById(mapIds[t]);
+        if (t === tab) {
+          btn.className = "py-2 rounded-lg font-bold text-xs bg-amber-600 text-white transition";
+        } else {
+          btn.className = "py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 transition";
+        }
+      });
+      renderVbYouTasks();
+    }
+
+    function addVbYouTask() {
+      const title = document.getElementById('vbYouTaskInput').value.trim();
       if (!title) return;
+
       const u = getCurrentUserData();
-      if (!u.routines) u.routines = { workday: [], holiday: [] };
-      
-      u.routines[activeRoutineTab].push({ id: Date.now(), title, points: pts, completed: false });
+      const vb = ensureVisionBoardData(u);
+      vb.you[activeVbYouTab].push({ id: Date.now(), title, completed: false });
       saveState();
-      renderRoutines();
-      document.getElementById('routineTitle').value = '';
+      renderVbYouTasks();
+      document.getElementById('vbYouTaskInput').value = '';
     }
 
-    function toggleRoutine(id) {
+    function toggleVbYouTask(id) {
       const u = getCurrentUserData();
-      if (!u.routines) return;
-      const r = u.routines[activeRoutineTab].find(item => item.id === id);
-      if (r) {
-        r.completed = !r.completed;
-        u.points += r.completed ? r.points : -r.points;
+      const vb = ensureVisionBoardData(u);
+      const item = vb.you[activeVbYouTab].find(t => t.id === id);
+      if (item) {
+        item.completed = !item.completed;
         saveState();
-        renderAll();
+        renderVbYouTasks();
       }
     }
 
-    function deleteRoutine(id) {
+    function deleteVbYouTask(id) {
       const u = getCurrentUserData();
-      if (!u.routines) return;
-      u.routines[activeRoutineTab] = u.routines[activeRoutineTab].filter(item => item.id !== id);
+      const vb = ensureVisionBoardData(u);
+      vb.you[activeVbYouTab] = vb.you[activeVbYouTab].filter(t => t.id !== id);
       saveState();
-      renderRoutines();
+      renderVbYouTasks();
     }
 
-    function moveRoutine(index, direction) {
+    function renderVbYouTasks() {
       const u = getCurrentUserData();
-      if (!u.routines) return;
-      const list = u.routines[activeRoutineTab];
-      const targetIndex = index + direction;
-      if (targetIndex < 0 || targetIndex >= list.length) return;
-      
-      const temp = list[index];
-      list[index] = list[targetIndex];
-      list[targetIndex] = temp;
-      saveState();
-      renderRoutines();
-    }
-
-    function renderRoutines() {
-      const u = getCurrentUserData();
-      if (!u.routines) u.routines = { workday: [], holiday: [] };
-      const list = document.getElementById('routinesList');
+      const vb = ensureVisionBoardData(u);
+      const list = document.getElementById('vbYouTasksList');
       list.innerHTML = '';
-      
-      const items = u.routines[activeRoutineTab];
-      if (items.length === 0) {
-        list.innerHTML = `<div class="text-center text-xs text-gray-400 py-6">No routines added for ${activeRoutineTab}.</div>`;
+
+      const items = vb.you[activeVbYouTab];
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center text-xs text-gray-400 py-3">No items in ${activeVbYouTab.toUpperCase()}.</div>`;
         return;
       }
 
-      items.forEach((r, idx) => {
+      items.forEach(item => {
         list.innerHTML += `
-          <div class="bg-white p-3 rounded-xl border flex items-center justify-between shadow-sm">
-            <div onclick="toggleRoutine(${r.id})" class="flex items-center space-x-3 flex-1 cursor-pointer">
-              <i class="fa-${r.completed ? 'solid fa-circle-check text-indigo-600' : 'regular fa-circle text-gray-300'} text-lg"></i>
-              <span class="${r.completed ? 'line-through text-gray-400' : 'text-slate-800 font-medium'} text-sm">${r.title}</span>
+          <div class="bg-slate-50 p-2.5 rounded-lg border flex items-center justify-between">
+            <div onclick="toggleVbYouTask(${item.id})" class="flex items-center space-x-2.5 flex-1 cursor-pointer">
+              <i class="fa-${item.completed ? 'solid fa-circle-check text-amber-600' : 'regular fa-circle text-gray-300'} text-base"></i>
+              <span class="${item.completed ? 'line-through text-gray-400' : 'text-slate-800 font-medium'} text-sm">${item.title}</span>
             </div>
-            <div class="flex items-center space-x-1.5">
-              <span class="text-xs font-semibold bg-amber-50 text-amber-600 px-2 py-0.5 rounded">+${r.points} pts</span>
-              <button type="button" onclick="moveRoutine(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="text-gray-400 hover:text-indigo-600 p-1 ${idx === 0 ? 'opacity-30' : ''}"><i class="fa-solid fa-arrow-up text-xs"></i></button>
-              <button type="button" onclick="moveRoutine(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="text-gray-400 hover:text-indigo-600 p-1 ${idx === items.length - 1 ? 'opacity-30' : ''}"><i class="fa-solid fa-arrow-down text-xs"></i></button>
-              <button type="button" onclick="deleteRoutine(${r.id})" class="text-gray-300 hover:text-red-500 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
-            </div>
+            <button type="button" onclick="deleteVbYouTask(${item.id})" class="text-xs text-gray-300 hover:text-red-500 p-1">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
           </div>
         `;
       });
+    }
+
+    function toggleTargetInput(bucket) {
+      const rowId = bucket === 'currentMonth' ? 'currentMonthInputRow' : 'nextSixMonthsInputRow';
+      const inputId = bucket === 'currentMonth' ? 'currentMonthInput' : 'nextSixMonthsInput';
+      const row = document.getElementById(rowId);
+      row.classList.toggle('hidden');
+      if (!row.classList.contains('hidden')) {
+        document.getElementById(inputId).focus();
+      }
+    }
+
+    function addTargetItem(bucket) {
+      const inputId = bucket === 'currentMonth' ? 'currentMonthInput' : 'nextSixMonthsInput';
+      const rowId = bucket === 'currentMonth' ? 'currentMonthInputRow' : 'nextSixMonthsInputRow';
+      const title = document.getElementById(inputId).value.trim();
+      if (!title) return;
+
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      vb[bucket].push({ id: Date.now(), title });
+      saveState();
+      renderTargetBucket(bucket);
+      document.getElementById(inputId).value = '';
+      document.getElementById(rowId).classList.add('hidden');
+    }
+
+    function completeAndDeleteTarget(bucket, id) {
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      vb[bucket] = vb[bucket].filter(item => item.id !== id);
+      saveState();
+      renderTargetBucket(bucket);
+    }
+
+    function renderTargetBucket(bucket) {
+      const u = getCurrentUserData();
+      const vb = ensureVisionBoardData(u);
+      const listId = bucket === 'currentMonth' ? 'currentMonthList' : 'nextSixMonthsList';
+      const list = document.getElementById(listId);
+      list.innerHTML = '';
+
+      const items = vb[bucket];
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center text-xs text-gray-400 py-2">No targets added yet.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        list.innerHTML += `
+          <div class="bg-slate-50 p-2.5 rounded-lg border flex items-center justify-between">
+            <span class="text-sm text-slate-800 font-medium flex-1 pr-2">${item.title}</span>
+            <button type="button" onclick="completeAndDeleteTarget('${bucket}', ${item.id})" title="Complete" class="text-emerald-600 hover:text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-bold">
+              <i class="fa-solid fa-check"></i>
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function renderVisionBoard() {
+      renderVisionYear();
+      renderVbYouTasks();
+      renderTargetBucket('currentMonth');
+      renderTargetBucket('nextSixMonths');
     }
     
     /* MIND MAP */

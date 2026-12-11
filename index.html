@@ -81,6 +81,19 @@
       </div>
     </header>
 
+        <!-- DAILY RESOLUTION BAR (SHOWN ACROSS ALL SECTIONS) -->
+    <div id="dayResolutionBar" class="px-4 pt-3">
+      <div id="dayResolutionDisplay" class="bg-amber-50/90 border border-amber-200 text-slate-800 px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs hidden">
+        <span id="dayResolutionText" class="font-medium flex-1"></span>
+        <button type="button" onclick="openDayResolutionEditor()" class="text-amber-700 font-bold hover:underline shrink-0">Edit</button>
+      </div>
+
+      <div id="dayResolutionEditor" class="bg-white border rounded-xl p-2.5 flex items-center gap-2 shadow-sm">
+        <input id="dayResolutionInput" type="text" placeholder="Today's resolution to reduce red flags..." class="flex-1 border px-3 py-1.5 rounded-lg text-xs" />
+        <button type="button" onclick="saveDayResolution()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Save</button>
+      </div>
+    </div>
+    
     <!-- DASHBOARD VIEW -->
     <main id="viewDashboard" class="p-4 space-y-4 flex-1">
       <div onclick="openView('Habits')" class="bg-emerald-800 text-white p-5 rounded-2xl flex items-center justify-between shadow-md cursor-pointer active:scale-98 transition">
@@ -494,6 +507,7 @@
       renderTodos();
       renderRoutines();
       renderVisionBoard();
+      renderDayResolution();
       renderMindMap();
     }
     /* HABITS */
@@ -1001,6 +1015,40 @@
       return div;
     }
 
+        /* DAY RESOLUTION */
+    function saveDayResolution() {
+      const text = document.getElementById('dayResolutionInput').value.trim();
+      if (!text) return;
+      const u = getCurrentUserData();
+      u.dayResolution = text;
+      saveState();
+      renderDayResolution();
+    }
+
+    function openDayResolutionEditor() {
+      const u = getCurrentUserData();
+      document.getElementById('dayResolutionInput').value = u.dayResolution || '';
+      document.getElementById('dayResolutionDisplay').classList.add('hidden');
+      document.getElementById('dayResolutionEditor').classList.remove('hidden');
+      document.getElementById('dayResolutionInput').focus();
+    }
+
+    function renderDayResolution() {
+      const u = getCurrentUserData();
+      const displayBox = document.getElementById('dayResolutionDisplay');
+      const editorBox = document.getElementById('dayResolutionEditor');
+      const textEl = document.getElementById('dayResolutionText');
+
+      if (u.dayResolution && u.dayResolution.trim()) {
+        textEl.innerText = `🎯 Today's Resolution: ${u.dayResolution}`;
+        displayBox.classList.remove('hidden');
+        editorBox.classList.add('hidden');
+      } else {
+        displayBox.classList.add('hidden');
+        editorBox.classList.remove('hidden');
+      }
+    }
+    
     /* BONUS MODAL */
     function openBonusModal() { document.getElementById('bonusModal').classList.remove('hidden'); }
     function closeBonusModal() { document.getElementById('bonusModal').classList.add('hidden'); }

@@ -671,6 +671,20 @@
       renderRoutines();
     }
 
+        function resetRoutineTab() {
+      const u = getCurrentUserData();
+      if (!u.routines || !u.routines[activeRoutineTab]) return;
+
+      // Uncheck all items in the current active tab without touching u.points
+      u.routines[activeRoutineTab].forEach(r => {
+        r.completed = false;
+      });
+
+      saveState();
+      renderRoutines();
+      renderAll();
+      }
+    
     function renderRoutines() {
       const u = getCurrentUserData();
       if (!u.routines) u.routines = { workday: [], holiday: [] };
@@ -682,20 +696,6 @@
         list.innerHTML = `<div class="text-center text-xs text-gray-400 py-6">No routines added for ${activeRoutineTab}.</div>`;
         return;
       }
-
-      function resetRoutineTab() {
-      const u = getCurrentUserData();
-      if (!u.routines || !u.routines[activeRoutineTab]) return;
-      
-      // Uncheck all items in the current active tab without touching u.points
-      u.routines[activeRoutineTab].forEach(r => {
-        r.completed = false;
-      });
-      
-      saveState();
-      renderRoutines();
-      }
-      
 
       items.forEach((r, idx) => {
         list.innerHTML += `

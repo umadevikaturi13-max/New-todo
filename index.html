@@ -141,6 +141,7 @@
       </div>
     </main>
 
+    
     <!-- HABIT TRACKER VIEW -->
     <main id="viewHabits" class="p-4 space-y-4 flex-1 hidden">
       <div class="flex items-center space-x-3 mb-2">
@@ -211,6 +212,92 @@
       </div>
       
       <div id="routinesList" class="space-y-2"></div>
+    </main>
+
+        <!-- VISION BOARD VIEW -->
+    <main id="viewVisionBoard" class="p-4 space-y-4 flex-1 hidden">
+      <div class="flex items-center space-x-3 mb-2">
+        <button type="button" onclick="openView('Dashboard')" class="p-2 text-gray-500"><i class="fa-solid fa-chevron-left text-xl"></i></button>
+        <h2 class="text-xl font-bold">Vision Board</h2>
+      </div>
+
+      <!-- Year Vision Message Banner & Setup/Edit -->
+      <div id="visionYearBanner" class="bg-gray-200/70 p-4 rounded-xl text-xs text-gray-700 font-medium flex items-center justify-between gap-2 hidden">
+        <span id="visionYearDisplayText" class="flex-1 text-center"></span>
+        <button type="button" onclick="openVisionYearEditor()" class="text-amber-700 font-semibold hover:underline shrink-0">Edit</button>
+      </div>
+
+      <div id="visionYearForm" class="bg-white p-4 rounded-xl border space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wide text-amber-700">Year Vision</div>
+        <div class="flex space-x-2">
+          <div class="w-1/3">
+            <label class="text-xs font-semibold text-gray-500">Years</label>
+            <select id="visionYearsSelect" class="w-full mt-1 border px-2 py-2 rounded-lg text-sm bg-white">
+              <option value="1">1 Year</option>
+              <option value="2">2 Years</option>
+              <option value="3">3 Years</option>
+              <option value="5">5 Years</option>
+            </select>
+          </div>
+          <div class="w-2/3">
+            <label class="text-xs font-semibold text-gray-500">Vision / Resolution</label>
+            <input id="visionSentenceInput" type="text" placeholder="Write your vision sentence..." class="w-full mt-1 border px-3 py-2 rounded-lg text-sm" />
+          </div>
+        </div>
+        <button type="button" onclick="saveVisionYear()" class="w-full bg-amber-600 text-white py-2 rounded-lg text-sm font-semibold">Save Year Vision</button>
+      </div>
+
+      <!-- "You" Section (Todo, Habits, MH, PH) -->
+      <div class="bg-white p-4 rounded-xl border space-y-3">
+        <div class="text-sm font-bold text-slate-800">You</div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" id="vbTabTodo" onclick="switchVbYouTab('todo')" class="py-2 rounded-lg font-bold text-xs bg-amber-600 text-white transition">Todo</button>
+          <button type="button" id="vbTabHabits" onclick="switchVbYouTab('habits')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 transition">Habits</button>
+          <button type="button" id="vbTabMh" onclick="switchVbYouTab('mh')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 transition">MH</button>
+          <button type="button" id="vbTabPh" onclick="switchVbYouTab('ph')" class="py-2 rounded-lg font-bold text-xs bg-gray-100 text-gray-600 transition">PH</button>
+        </div>
+
+        <div class="flex space-x-2">
+          <input id="vbYouTaskInput" type="text" placeholder="Add task..." class="flex-1 border px-3 py-2 rounded-lg text-sm" />
+          <button type="button" onclick="addVbYouTask()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold">Add</button>
+        </div>
+
+        <div id="vbYouTasksList" class="space-y-2"></div>
+      </div>
+
+      <!-- Current Month Target Section -->
+      <div class="bg-white p-4 rounded-xl border space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">Current Month Target</h3>
+          <button type="button" onclick="toggleTargetInput('currentMonth')" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-bold text-sm hover:bg-amber-100">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </button>
+        </div>
+
+        <div id="currentMonthInputRow" class="flex space-x-2 hidden">
+          <input id="currentMonthInput" type="text" placeholder="Add current month target..." class="flex-1 border px-3 py-2 rounded-lg text-sm" />
+          <button type="button" onclick="addTargetItem('currentMonth')" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-semibold">Add</button>
+        </div>
+
+        <div id="currentMonthList" class="space-y-2"></div>
+      </div>
+
+      <!-- Next 6 Months Target Section -->
+      <div class="bg-white p-4 rounded-xl border space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">Next 6 Months Target</h3>
+          <button type="button" onclick="toggleTargetInput('nextSixMonths')" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center font-bold text-sm hover:bg-amber-100">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </button>
+        </div>
+
+        <div id="nextSixMonthsInputRow" class="flex space-x-2 hidden">
+          <input id="nextSixMonthsInput" type="text" placeholder="Add next 6 months target..." class="flex-1 border px-3 py-2 rounded-lg text-sm" />
+          <button type="button" onclick="addTargetItem('nextSixMonths')" class="bg-amber-600 text-white px-3 py-2 rounded-lg text-xs font-semibold">Add</button>
+        </div>
+
+        <div id="nextSixMonthsList" class="space-y-2"></div>
+      </div>
     </main>
     
     <!-- MIND MAP VIEW -->

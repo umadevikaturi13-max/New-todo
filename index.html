@@ -479,7 +479,7 @@
     }
 
     function openView(viewName) {
-      ['Dashboard', 'Habits', 'Planner', 'Routine', 'MindMap'].forEach(v => {
+      ['Dashboard', 'Habits', 'Planner', 'Routine', 'VisionBoard', 'MindMap'].forEach(v => {
         const el = document.getElementById('view' + v);
         if (el) el.classList.add('hidden');
       });
@@ -493,9 +493,9 @@
       renderHabits();
       renderTodos();
       renderRoutines();
+      renderVisionBoard();
       renderMindMap();
     }
-
     /* HABITS */
     function addHabit() {
       const title = document.getElementById('habitTitle').value.trim();
